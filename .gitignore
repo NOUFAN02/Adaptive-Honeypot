@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Cowrie virtualenv, runtime data, host keys
+Honeypot/cowrie-env/
+Honeypot/var/
+Honeypot/etc/cowrie.cfg.before-acd
+
+# Databases and logs (derived data)
+database/*.db
+database/*.db-wal
+database/*.db-shm
+logs/
+demo/
+
+# Large dataset (download from MITRE)
+mitre/enterprise-attack.json
+database/*.tmp
+database/geoip-download/

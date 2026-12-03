@@ -1,0 +1,5 @@
+{
+  "mode": "adaptive",
+  "max_level": 3,
+  "ab_adaptive_ratio": 0.5
+}

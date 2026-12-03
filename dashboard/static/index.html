@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Cyber Deception</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="viz-root">
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    <div>
+      <div class="brand-name">Adaptive Cyber Deception</div>
+      <div class="brand-sub">Honeypot console</div>
+    </div>
+  </div>
+
+  <nav class="nav" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="overview" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Overview</span></button>
+    <button role="tab" data-tab="sessions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+      <span>Sessions</span><span class="count" id="nav-sessions"></span></button>
+    <button role="tab" data-tab="geo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
+      <span>Attackers</span></button>
+    <button role="tab" data-tab="attack">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="5" height="5"/><rect x="10" y="3" width="5" height="5"/><rect x="17" y="3" width="4" height="5"/><rect x="3" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="3" y="17" width="5" height="4"/></svg>
+      <span>ATT&amp;CK coverage</span></button>
+    <button role="tab" data-tab="tokens">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg>
+      <span>Honeytokens</span><span class="count alert" id="nav-tokens"></span></button>
+    <button role="tab" data-tab="actions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Deception log</span><span class="count" id="nav-actions"></span></button>
+  </nav>
+
+  <div class="status-panel">
+    <div class="status-title">System</div>
+    <dl id="status"></dl>
+  </div>
+</aside>
+
+<div class="main-col">
+  <header class="topbar">
+    <div>
+      <h1 id="page-title">Overview</h1>
+      <div class="crumb" id="subtitle">Loading…</div>
+    </div>
+    <div class="controls">
+      <span class="updated mono" id="updated"></span>
+      <label class="switch"><input type="checkbox" id="autorefresh" checked><span>Live</span></label>
+      <button type="button" id="theme" class="btn" aria-label="Toggle dark mode">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================ overview -->
+    <section id="tab-overview" class="tab">
+      <div class="kpis" id="tiles"></div>
+
+      <div class="grid2">
+        <article class="card">
+          <div class="card-head"><h2>Adaptive vs static</h2><span class="meta" id="cmp-meta"></span></div>
+          <div class="card-body">
+            <div class="legend" id="cmp-legend"></div>
+            <div id="comparison" class="multiples"></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Attacker intent</h2><span class="meta">sessions</span></div>
+          <div class="card-body"><div id="intents"></div></div>
+        </article>
+      </div>
+
+      <div class="grid2">
+        <article class="card">
+          <div class="card-head"><h2>Top behaviours</h2><span class="meta">classified command parts</span></div>
+          <div class="card-body"><div id="behaviours"></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Highest-threat sessions</h2><span class="meta">top 8</span></div>
+          <table class="data compact" id="top-sessions">
+            <thead><tr><th>Start (UTC)</th><th>Source</th><th>Intent</th><th class="num">Cmds</th><th class="num">Threat</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head"><h2>Honeytoken reuse</h2><span class="meta" id="reuse-meta"></span></div>
+        <table class="data compact" id="used-tokens">
+          <thead><tr><th>Used (UTC)</th><th>Token</th><th>Stolen by</th><th>Used by</th><th>Method</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </article>
+    </section>
+
+    <!-- ============================================================ sessions -->
+    <section id="tab-sessions" class="tab" hidden>
+      <div class="split">
+        <article class="card">
+          <div class="toolbar">
+            <input type="search" id="session-filter" placeholder="Filter by IP, session, country, intent…" aria-label="Filter sessions">
+            <select id="session-view" aria-label="Show">
+              <option value="all">All sessions</option>
+              <option value="login">Logged in</option>
+              <option value="high">Threat ≥ 50</option>
+              <option value="bait">Opened bait</option>
+              <option value="tokens">Used a honeytoken</option>
+            </select>
+            <span class="meta" id="session-count"></span>
+          </div>
+          <div class="scroll">
+            <table class="data" id="sessions-table">
+              <thead><tr>
+                <th>Start (UTC)</th><th>Source IP</th><th>Country</th><th>Mode</th><th>Intent</th>
+                <th class="opt">Stage</th><th class="num">Cmds</th><th class="num">Threat</th><th class="num">Bait</th><th class="num">Tokens</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="card detail" id="session-detail">
+          <div class="card-body"><p class="empty">Select a session.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ attackers -->
+    <section id="tab-geo" class="tab" hidden>
+      <div class="kpis" id="geo-tiles"></div>
+      <article class="card">
+        <div class="card-head"><h2>Source geography</h2><span class="meta">circle area = sessions</span></div>
+        <div class="card-body">
+          <div id="geo-map" class="map-wrap"></div>
+          <p class="footnote" id="geo-note"></p>
+        </div>
+      </article>
+      <div class="grid2">
+        <article class="card">
+          <div class="card-head"><h2>Top countries</h2><span class="meta">sessions</span></div>
+          <div class="card-body"><div id="geo-countries"></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Top networks (ASN)</h2><span class="meta">sessions</span></div>
+          <div class="card-body"><div id="geo-networks"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ att&ck -->
+    <section id="tab-attack" class="tab" hidden>
+      <article class="card">
+        <div class="card-head"><h2>MITRE ATT&amp;CK coverage</h2><span class="meta" id="attack-meta"></span></div>
+        <div class="card-body">
+          <div class="legend" id="attack-legend"></div>
+          <div id="attack" class="attack"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ tokens -->
+    <section id="tab-tokens" class="tab" hidden>
+      <article class="card">
+        <div class="card-head"><h2>Honeytokens</h2><span class="meta" id="tokens-meta"></span></div>
+        <div class="scroll">
+          <table class="data" id="tokens-table">
+            <thead><tr>
+              <th>Status</th><th>Type</th><th>Value</th><th>Location</th><th>Planted for</th><th>Used by</th><th>Method</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ actions -->
+    <section id="tab-actions" class="tab" hidden>
+      <article class="card">
+        <div class="card-head"><h2>Deception log</h2><span class="meta" id="actions-meta"></span></div>
+        <div class="scroll">
+          <table class="data" id="actions-table">
+            <thead><tr>
+              <th>Time (UTC)</th><th>Source IP</th><th>Level</th><th>Action</th><th>Target</th><th>Trigger</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+</div>
+
+<dialog id="replay" class="replay" aria-labelledby="replay-title">
+  <div class="replay-head">
+    <div>
+      <h2 id="replay-title">Session replay</h2>
+      <div class="crumb mono" id="replay-sub"></div>
+    </div>
+    <button type="button" id="replay-close" class="btn">Close</button>
+  </div>
+  <pre class="term" id="replay-term"></pre>
+  <div class="replay-controls">
+    <button type="button" id="replay-play" class="btn primary">Play</button>
+    <input type="range" id="replay-seek" min="0" max="0" value="0" aria-label="Replay position">
+    <span class="mono nowrap" id="replay-time">0:00 / 0:00</span>
+    <label class="nowrap field">Speed
+      <select id="replay-speed">
+        <option value="1">1×</option><option value="2" selected>2×</option>
+        <option value="4">4×</option><option value="8">8×</option>
+      </select>
+    </label>
+    <label class="switch"><input type="checkbox" id="replay-skip" checked><span>Skip idle</span></label>
+  </div>
+  <div class="footnote" id="replay-note"></div>
+</dialog>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Shell scripts and Python must keep Unix line endings, even when the
+# repository is committed from Windows - otherwise run.sh fails on Linux.
+* text=auto eol=lf
+*.png binary
+*.db binary
