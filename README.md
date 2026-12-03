@@ -92,14 +92,20 @@ hook is tested against), Cowrie's runtime folders, and `mitre/enterprise-attack.
 3. Behave like an intruder and watch the engine react (Sessions tab, Deception log):
 
    ```bash
-   whoami; uname -a; id          # reconnaissance
-   ls ~                          # bait appears: notes.txt, .bash_history
-   cat ~/notes.txt               # opens bait -> engagement goes up
+   uname -a; whoami; id          # reconnaissance (one command per line from here)
+   cat /etc/passwd
+   ip a                          # threat score now passes 15 -> Bait level
+   ls ~                          # bait appears: notes.txt
+   cat ~/notes.txt               # opens bait -> Deep level
    cat /etc/shadow               # credential hunting -> ~/.aws/credentials, .env, SSH key planted
    cat ~/.aws/credentials        # a unique honeytoken
-   sudo -l; ls /var/backups      # privilege-escalation bait, fake DB backup
+   sudo -l                       # privilege-escalation bait: /opt/scripts/db_backup.sh
+   ls /var/backups               # fake DB backup
    exit
    ```
+
+   Order matters: bait is only planted in a folder the attacker has not listed yet,
+   so `ls ~` as the very first command shows no `notes.txt` (consistency rule).
 4. Log in again and type one of the stolen values (e.g. the AWS key) in a command:
    the dashboard flags the **honeytoken as used** and links both sessions.
 5. In Sessions, select the session and press **▶ Replay** to watch the terminal recording.

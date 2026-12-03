@@ -32,15 +32,19 @@ die()  { echo "[-] $*" >&2; exit 1; }
 
 # Cowrie refuses to run as root. When this script runs as root (sudo, or a
 # root shell), run Cowrie as the user who owns the Honeypot folder instead.
+# Cowrie starts "twistd" by name, so the virtualenv's bin/ must be on PATH
+# (as if the virtualenv were activated).
 cowrie() {
+  local venv_path="$HONEYPOT/cowrie-env/bin:$PATH"
+  mkdir -p "$HONEYPOT/var/log/cowrie" "$HONEYPOT/var/run" "$HONEYPOT/var/lib/cowrie/tty" "$HONEYPOT/var/lib/cowrie/downloads"
   if [ "$(id -u)" -eq 0 ]; then
     local u="${SUDO_USER:-}"
     [ -z "$u" ] || [ "$u" = root ] && u="$(stat -c %U "$HONEYPOT")"
     [ "$u" = root ] && die "Honeypot/ is owned by root; run: chown -R kali:kali \"$HONEYPOT\""
     chown -R "$u": "$HONEYPOT/var" "$HONEYPOT/etc" 2>/dev/null
-    (cd "$HONEYPOT" && runuser -u "$u" -- ./cowrie-env/bin/cowrie "$@")
+    (cd "$HONEYPOT" && runuser -u "$u" -- env PATH="$venv_path" VIRTUAL_ENV="$HONEYPOT/cowrie-env" ./cowrie-env/bin/cowrie "$@")
   else
-    (cd "$HONEYPOT" && ./cowrie-env/bin/cowrie "$@")
+    (cd "$HONEYPOT" && PATH="$venv_path" VIRTUAL_ENV="$HONEYPOT/cowrie-env" ./cowrie-env/bin/cowrie "$@")
   fi
 }
 
